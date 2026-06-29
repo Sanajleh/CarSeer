@@ -1,0 +1,49 @@
+CARSEER DEPLOY (SmarterASP)
+===========================
+
+LIVE URLS
+---------
+UI  (site4): https://mostafasanajleh-001-site4.etempurl.com
+API (site5): https://mostafasanajleh-001-site5.etempurl.com
+
+BUILD
+-----
+powershell -File scripts\publish-release.ps1
+
+Output in release\:
+  CarSeer.UI.zip
+  CarSeer.API.zip
+  CarSeer.API.Framework.zip
+
+DEPLOY UI (site4)
+-----------------
+1. Delete all old files in site root
+2. Upload release\CarSeer.UI.zip and extract
+3. Hard refresh: Ctrl+Shift+R
+
+DEPLOY API (site5)
+------------------
+Control panel:
+  .NET version = 10.0
+  Hosting model = OutOfProcess
+  Recycle app pool after upload
+
+Upload:
+  1. Delete all old files in site root
+  2. Upload release\CarSeer.API.zip and extract
+  3. Confirm CarSeer.API.exe, web.config, logs\ exist
+  4. Recycle app pool
+
+If API returns 503, try CarSeer.API.Framework.zip instead.
+
+TEST
+----
+https://mostafasanajleh-001-site5.etempurl.com/
+https://mostafasanajleh-001-site5.etempurl.com/api/health
+https://mostafasanajleh-001-site5.etempurl.com/api/vehicles/makes
+https://mostafasanajleh-001-site4.etempurl.com
+
+LOCAL DEV
+---------
+API: cd CarSeer.API && dotnet run
+UI:  cd CarSeer.UI && npm start

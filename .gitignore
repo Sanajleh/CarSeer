@@ -1,0 +1,10 @@
+CarSeer.API/bin/
+CarSeer.API/obj/
+CarSeer.UI/node_modules/
+CarSeer.UI/dist/
+CarSeer.UI/.angular/
+release/
+*.user
+*.suo
+.vs/
+.idea/

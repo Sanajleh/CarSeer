@@ -1,0 +1,139 @@
+<div class="app">
+  <div class="bg-shape bg-shape--1"></div>
+  <div class="bg-shape bg-shape--2"></div>
+
+  <div class="page">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">🚗</span>
+        <div>
+          <h1>CarSeer</h1>
+          <p class="subtitle">Vehicle lookup powered by NHTSA</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card search-card">
+      <h2 class="card-title">Search vehicles</h2>
+      <p class="card-desc">Select a make and year to explore types and models.</p>
+
+      <div class="form">
+        <label class="field field--make">
+          <span class="label-text">Make</span>
+          <div class="combobox" [class.combobox--open]="showMakeList">
+            <div class="combobox-field">
+              <input
+                type="text"
+                class="combobox-input"
+                [(ngModel)]="makeQuery"
+                (focus)="onMakeFocus()"
+                (input)="onMakeInput()"
+                (blur)="onMakeBlur()"
+                placeholder="Type to search makes…"
+                [disabled]="loading"
+                autocomplete="off"
+                spellcheck="false"
+                aria-autocomplete="list"
+                [attr.aria-expanded]="showMakeList"
+              />
+              <button
+                type="button"
+                class="combobox-toggle"
+                (mousedown)="toggleMakeList($event)"
+                [disabled]="loading"
+                aria-label="Toggle make list"
+              >▾</button>
+            </div>
+            @if (showMakeList) {
+              <ul class="combobox-list" role="listbox">
+                @if (!makeQuery.trim()) {
+                  <li class="combobox-hint">Start typing to search makes</li>
+                } @else if (!filteredMakes.length) {
+                  <li class="combobox-hint">No makes found</li>
+                } @else {
+                  @for (m of filteredMakes; track m.make_ID) {
+                    <li role="option" (mousedown)="pickMake(m)">{{ m.make_Name }}</li>
+                  }
+                }
+              </ul>
+            }
+          </div>
+        </label>
+
+        <div class="form-actions">
+          <label class="field field--year">
+            <span class="label-text">Year</span>
+            <input type="number" [(ngModel)]="year" min="1900" max="2099" [disabled]="loading" />
+          </label>
+
+          <button type="button" class="btn-search" (click)="search()" [disabled]="!selectedMakeId || loading">
+            @if (loading) {
+              <span class="spinner" aria-hidden="true"></span>
+              Searching…
+            } @else {
+              Search
+            }
+          </button>
+        </div>
+      </div>
+
+      @if (error) {
+        <div class="alert alert--error" role="alert">{{ error }}</div>
+      }
+    </section>
+
+    @if (loading) {
+      <section class="card card--loading">
+        <div class="loading-state">
+          <span class="spinner spinner--lg" aria-hidden="true"></span>
+          <p>Fetching data for <strong>{{ selectedMakeName }}</strong> ({{ year }})…</p>
+        </div>
+      </section>
+    }
+
+    @if (!loading && searched && !types.length && !models.length && !error) {
+      <section class="card card--empty">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">🔍</span>
+          <p>No results found for <strong>{{ selectedMakeName }}</strong> in <strong>{{ year }}</strong>.</p>
+        </div>
+      </section>
+    }
+
+    @if (!loading && types.length) {
+      <section class="card results-card">
+        <div class="results-header">
+          <h2>Vehicle types</h2>
+          <span class="badge">{{ types.length }}</span>
+        </div>
+        <ul class="tag-list">
+          @for (t of types; track t.vehicleTypeId) {
+            <li>{{ t.vehicleTypeName }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (!loading && models.length) {
+      <section class="card results-card">
+        <div class="results-header">
+          <h2>Models</h2>
+          <span class="badge">{{ models.length }}</span>
+        </div>
+        <p class="results-meta">{{ selectedMakeName }} · {{ year }}</p>
+        <ul class="model-grid">
+          @for (m of models; track m.model_ID) {
+            <li class="model-item">
+              <span class="model-dot" aria-hidden="true"></span>
+              {{ m.model_Name }}
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <footer class="footer">
+      Data via <a href="https://mostafasanajleh-001-site5.etempurl.com" target="_blank" rel="noopener">CarSeer API</a>
+    </footer>
+  </div>
+</div>
